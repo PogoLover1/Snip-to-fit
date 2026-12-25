@@ -1,7 +1,4 @@
-/* Snip to Fit offline cache.
-   IMPORTANT: every time you change index.html (or any file), change the number in CACHE_NAME
-   (sniptofit-v1 -> sniptofit-v2 ...). Otherwise players keep seeing the old version. */
-const CACHE_NAME = 'sniptofit-v1';
+const CACHE_NAME = 'sniptofit-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

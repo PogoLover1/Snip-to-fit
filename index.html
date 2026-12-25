@@ -1,21 +1,5 @@
 <!doctype html>
-<!--
-  SNIP TO FIT  -  a cloud-sky block cutting puzzle game
-  Copyright (c) 2026 Snip to Fit. All rights reserved.
 
-  FILES (no build step, no libraries, plain files)
-    index.html            the whole game (HTML + CSS + JavaScript in this one file)
-    manifest.webmanifest  lets phones install the game like an app
-    sw.js                 offline cache. Change CACHE_NAME in sw.js every time you update the game
-    icon-*.png, apple-touch-icon.png   app icons.   logo-banner.jpg   wide banner: link preview + GitHub social preview (Settings > Social preview)
-
-  WHERE THINGS ARE INSIDE THIS FILE (search for these words)
-    GEN-START / GEN-END   level generator (endless, every level is solvable)
-    WEEK                  weekly reward amounts (Monday to Sunday)
-    HEART_COST            price of a heart refill, AD_CAP / AD_COINS: free coin ads per day
-    showAd                unused test ad placeholder (no ad buttons are shown now). Real ad network code goes there later
-    snipfit.v3            save slot name in the phone's localStorage (old name kept on purpose so saved progress survives)
--->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -47,8 +31,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
 <style>
-/* Layout: #root holds one full-screen view at a time (splash, home, map, game) and one shared modal.
-   Single committed look: a lavender cloud-sky world, painted by the page itself, so no light/dark switch. */
 :root{
   --ink:#2B2D42;
   --pur:#6A3DD8;
@@ -73,7 +55,6 @@ button{font-family:inherit}
 .view{position:absolute;inset:0;display:none;flex-direction:column}
 #root[data-view="splash"] #splash,#root[data-view="map"] #map,#root[data-view="game"] #app{display:flex}
 
-/* sky backdrop */
 .sky{background:
   radial-gradient(70% 26% at 14% 104%,#fff 0,rgba(255,255,255,0) 72%),
   radial-gradient(60% 22% at 88% 106%,#F6ECFF 0,rgba(246,236,255,0) 74%),
@@ -92,7 +73,6 @@ button{font-family:inherit}
 .bank{position:absolute;left:-8%;width:116%;aspect-ratio:4/1;background:var(--bank) center/100% 100% no-repeat;pointer-events:none;animation:drift 16s ease-in-out infinite alternate}
 @keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(18px)}}
 
-/* buttons */
 .bt{border:0;cursor:pointer;color:var(--pur2);font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;
   border-radius:18px;min-height:52px;padding:0 22px;font-size:20px;transition:transform .06s,box-shadow .06s}
 .bt:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.35)!important}
@@ -122,13 +102,11 @@ button{font-family:inherit}
 .htimer:empty{display:none}
 .coin{width:24px;height:24px;flex:none}
 
-/* top bars */
 .hd{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:3;
   padding:10px max(16px,env(safe-area-inset-right,0px)) 6px max(16px,env(safe-area-inset-left,0px))}
 .col{width:min(100%,520px);margin-left:auto;margin-right:auto}
 .rb{display:block;overflow:visible}
 
-/* splash + home */
 #splash{align-items:center}
 .logo{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;font-weight:800;font-size:clamp(60px,19vw,88px);line-height:.88;letter-spacing:1px;color:#fff;
   -webkit-text-stroke:11px var(--pur2);paint-order:stroke fill;text-shadow:0 7px 0 var(--pur3),0 0 22px rgba(255,255,255,.35);margin:0}
@@ -159,7 +137,6 @@ button{font-family:inherit}
 .ldtxt{color:var(--pur3);font-weight:800;text-shadow:0 1px 0 #fff,0 0 8px rgba(255,255,255,.9)}
 .ldtxt b{display:inline-block;min-width:3ch;text-align:left}
 
-/* splash: twilight sky, a block that gets snipped and snaps back, fluffy cloud banks */
 #splash.sky{background:radial-gradient(46% 30% at 50% 30%,rgba(255,212,110,.5),rgba(255,212,110,0) 72%),
   linear-gradient(180deg,#1C1757 0%,#352A8E 36%,#6D49C8 64%,#E391D3 88%,#FFD1C2 100%)}
 .spl-mid{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:clamp(26px,7vh,76px);width:100%}
@@ -197,7 +174,6 @@ button{font-family:inherit}
   box-shadow:0 0 16px rgba(255,214,90,.9);animation:ringp 1.2s ease-in-out infinite alternate}
 @keyframes ringp{from{transform:scale(.9);opacity:.7}to{transform:scale(1.06);opacity:1}}
 
-/* map */
 #map .ttl{display:flex;flex-direction:column;align-items:center;gap:4px}
 .prog{display:flex;align-items:center;gap:6px;font-weight:800;color:#fff;font-size:15px;text-shadow:0 2px 0 var(--pur3)}
 .prog svg{width:22px;height:22px}
@@ -241,7 +217,6 @@ button{font-family:inherit}
   padding:40px 24px max(16px,env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(170,155,255,0),rgba(170,155,255,.85) 62%)}
 .dock .bt{pointer-events:auto}
 
-/* game view */
 #app{background:linear-gradient(180deg,var(--sky1),var(--sky2) 50%,var(--sky3))}
 #app::after{content:"";position:absolute;left:-6%;right:-6%;bottom:0;height:26%;pointer-events:none;background:var(--bank) center bottom/100% auto no-repeat}
 #app[data-night]::after{filter:brightness(.55) saturate(.8)}
@@ -262,7 +237,6 @@ button{font-family:inherit}
   padding:8px 18px;border-radius:999px;font-size:15px;pointer-events:none;opacity:0;transition:opacity .2s}
 #toast.on{opacity:1}
 
-/* modal */
 #modal{position:absolute;inset:0;z-index:50;background:rgba(66,46,170,.5);overflow-y:auto;display:flex;padding:190px 16px 20px}
 #modal[data-mode=win]{background:repeating-conic-gradient(from 0deg at 50% 22%,rgba(255,255,255,.2) 0 7deg,rgba(255,255,255,0) 7deg 20deg),linear-gradient(180deg,#8598FF,#B2A4FF 55%,#E3D6FF)}
 #modal[data-mode=gameover],#modal[data-mode=nohearts],#modal[data-mode=pause]{background:linear-gradient(180deg,#4B4CB5 0%,#6C68D3 48%,#9B8EEC 100%)}
@@ -553,16 +527,14 @@ button{font-family:inherit}
 (()=>{
 'use strict';
 
-/* ───────── LEVEL GENERATOR (pure, no DOM) ───────── */
-// GEN-START
 function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};}
 function params(lvl){
   const n=Math.min(7,3+Math.floor((lvl-1)/3));
   const avg=Math.max(2.3,3.2-lvl*0.04);
-  const P=Math.min(12,n*n,Math.max(3,Math.round(n*n/avg)));      // at most 12 solution pieces, so big boards get fewer, bigger blocks
-  const B=Math.max(2,P-Math.min(P-2,Math.min(6,1+Math.floor(lvl/3))));   // P-B = how many pieces are glued into bigger blocks
-  const D=lvl<2?0:Math.min(3,1+Math.floor((lvl-2)/6));      // extra pieces that go in the dustbin
-  const slack=lvl<10?2:1;                                    // spare scissors on top of the fewest cuts needed
+  const P=Math.min(12,n*n,Math.max(3,Math.round(n*n/avg)));
+  const B=Math.max(2,P-Math.min(P-2,Math.min(6,1+Math.floor(lvl/3))));
+  const D=lvl<2?0:Math.min(3,1+Math.floor((lvl-2)/6));
+  const slack=lvl<10?2:1;
   return{n,P,B,D,slack};
 }
 function partition(n,P,r){
@@ -608,8 +580,6 @@ function bbox(cells){
   for(const[r,c]of cells){r0=Math.min(r0,r);r1=Math.max(r1,r);c0=Math.min(c0,c);c1=Math.max(c1,c);}
   return{r0,c0,r1,c1,h:r1-r0+1,w:c1-c0+1};
 }
-// Glue piece Q to block U along one straight seam, in a NEW arrangement (not where it sat in the solution).
-// Cutting the most recently glued seam first, then the next, always takes the block apart again.
 function tryGlue(U,Q,n,r){
   const key=(a,b)=>(a+60)*200+(b+60);
   const us=new Set(U.map(([a,b])=>key(a,b)));
@@ -633,7 +603,6 @@ function tryGlue(U,Q,n,r){
   }
   return null;
 }
-// True when some of the blocks, uncut and unrotated, already fill the board. Such levels are rejected.
 function tilesUncut(blocks,n,cap,onOver){
   cap=cap||20000;if(onOver===undefined)onOver=true;
   const shapes=blocks.map(b=>{
@@ -682,7 +651,6 @@ function components(cells,removed){
   return out;
 }
 
-// Fewest cuts that make a subset of the blocks fill the board (iterative deepening, small search budget).
 function lineCuts(cells){
   const b=bbox(cells),res=[];
   for(let k=1;k<b.w;k++){
@@ -733,7 +701,7 @@ function decoyShape(r,size){
 function makeLevel(lvl,attempt){
   const {n,P,B,D,slack}=params(lvl);
   const r=rng(lvl*7919+attempt*104729+12345);
-  const need=Math.min(5,1+Math.floor((lvl-1)/4));    // later levels must really need more cuts
+  const need=Math.min(5,1+Math.floor((lvl-1)/4));
   let last=null,bestC=null;
   for(let t=0;t<800;t++){
     const g=partition(n,P,r);
@@ -751,7 +719,7 @@ function makeLevel(lvl,attempt){
       blocks.push(U);
     }
     if(fail)continue;
-    for(let d=0;d<D;d++){          // extra pieces: some stand alone, some are glued onto a block and must be cut off
+    for(let d=0;d<D;d++){
       const Q=decoyShape(r,2+Math.floor(r()*3));
       const i=Math.floor(r()*blocks.length);
       const U=r()<.55?tryGlue(blocks[i],Q,n,r):null;
@@ -762,19 +730,16 @@ function makeLevel(lvl,attempt){
     const sig=hashStr(out.map(b=>b.map(c=>c.join(',')).join(';')).sort().join('|'));
     last={n,P,B:out.length,blocks:out,par,scissors:par+slack,fp:fingerprint(g,n)+'#'+sig};
     if(tilesUncut(out,n))continue;
-    // fewest cuts that really solve it; if the search runs out of budget, use the cuts the level was built with
     const m=solveMin(out,n,par,260),eff=m>=0?m:par;
     const cand={n,P,B:out.length,blocks:out,par:eff,scissors:eff+slack,fp:last.fp};
     if(!bestC||eff>bestC.par)bestC=cand;
     if(eff>=need)return cand;
-    if(t>=8)return bestC;               // good enough: the hardest candidate found so far
+    if(t>=8)return bestC;
   }
   return last;
 }
-// GEN-END
 
-/* ───────── SAVE ───────── */
-const KEY='snipfit.v3' /* old save slot name kept on purpose so saved progress survives the rename */,REGEN=5*60*1000;
+const KEY='snipfit.v3'  ,REGEN=5*60*1000;
 const defaultSave=()=>({cur:1,max:1,stars:{},seen:{},sound:true,music:true,vib:true,hearts:3,hAt:0,coins:50,week:null,adc:null});
 let save=defaultSave();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')save=Object.assign(save,s);}catch(e){}
@@ -792,14 +757,12 @@ function getLevel(lvl){
   return L;
 }
 
-/* ───────── THEMES ───────── */
 const PAL=['#FF6B6B','#FFD93D','#6BCB77','#4D96FF','#9B5DE5','#FF9F45','#2EC4B6','#F15BB5'];
 const WORLDS=[
   {name:'Cloud park',top:'#FFF1DD',bot:'#FFD9C7',board:'#C98B5A',inner:'#FFF4DD',panel:'#FFF7E8'}
 ];
 const worldOf=l=>WORLDS[Math.floor((l-1)/5)%WORLDS.length];
 
-/* ───────── STATE ───────── */
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d');
 let cw=300,ch=300,dpr=1;
@@ -807,7 +770,6 @@ let S={lvl:1,n:3,P:3,B:2,par:1,scissors:3,start:3,pieces:[],hist:[],tool:'move',
   cs:40,bx:0,by:0,fr:10,nextId:1,colorIdx:0,tray:null,bin:{x:0,y:0,w:60,h:60}};
 let drag=null,cutDrag=null,cutAnim=null,parts=[],tipTimer=0,before=null,binBump=-1e9,binOpen=0,binNoAt=-1e9;
 
-/* ───────── SOUND ───────── */
 let AC=null,musicTimer=0,mStep=0;
 function ac(){
   if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}
@@ -835,7 +797,6 @@ const sfx={
   lose:()=>{[400,330,260].forEach((f,i)=>tone(f,.22,'triangle',.16,-40,i*.14));vib([60,40,60]);},
   win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.28,'triangle',.18,0,i*.11));vib([30,30,30,30,60]);}
 };
-// soft looping lullaby: a slow arpeggio over four chords
 function musicTick(){
   if(!save.music||!AC||document.hidden)return;
   const roots=[57,53,55,52],root=roots[Math.floor(mStep/8)%4],pat=[0,7,12,16,12,7,4,7];
@@ -846,7 +807,6 @@ function musicTick(){
 function startMusic(){if(musicTimer)return;ac();musicTimer=setInterval(musicTick,430);}
 document.addEventListener('visibilitychange',()=>{if(AC){if(document.hidden)AC.suspend();else AC.resume();}});
 
-/* ───────── HELPERS ───────── */
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function shade(hex,amt){
   const n=parseInt(hex.slice(1),16);let r=n>>16,g=(n>>8)&255,b=n&255;
@@ -862,7 +822,6 @@ function defaultTip(){
   if(S.won||S.locked){tip('');return;}
   const left=alive().some(p=>!p.placed);
   if(filled()===S.n*S.n&&left){tip('Puzzle done! Now drop the extra pieces in the bin');return;}
-  // a short tutorial on the first three levels only, after that the game stays quiet
   if(S.lvl>3){tip('');return;}
   const fresh=S.scissors===S.start;
   if(S.tool==='cut')tip('Drag a line across a block to cut it. Scissors left: '+S.scissors);
@@ -874,7 +833,6 @@ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const alive=()=>S.pieces.filter(p=>!p.trashing);
 const filled=()=>S.pieces.reduce((a,p)=>a+(p.placed&&!p.trashing?p.cells.length:0),0);
 
-/* ───────── PIECES ───────── */
 function mkPiece(cells,color,id){
   let mr=1e9,mc=1e9;
   for(const[r,c]of cells){mr=Math.min(mr,r);mc=Math.min(mc,c);}
@@ -887,7 +845,6 @@ function mkPiece(cells,color,id){
   return{id:id||S.nextId++,cells:cc,w,h,color,face:best,placed:false,pr:0,pc:0,
     vx:0,vy:0,vs:1,tx:0,ty:0,ts:1,sqT:-1e9,dragging:false,trashing:false,trashAt:0,scaredUntil:0};
 }
-// 18 clearly different colours. A new piece always takes a colour no other piece on the screen has.
 const PC=['#FF5E5E','#3F8CFF','#FFD23F','#37C36C','#9B5DE5','#FF9F45','#1FC8C8','#F15BB5','#A6D83F','#5B5FEF','#B7794F','#4FC3F7','#D6336C','#7FD1AE','#E8A5FF','#8D99AE','#FFB997','#2B8A6E'];
 function pickColor(extra){
   const used=new Set(S.pieces.map(p=>p.color));
@@ -911,14 +868,12 @@ function restore(str){
   S.nextId=d.ni;S.colorIdx=d.ci;S.scissors=d.sc;
 }
 
-/* ───────── HEARTS & COINS ───────── */
 const HEART_COST=30,AD_CAP=3,AD_COINS=50;
 const root=$('root'),curView=()=>root.dataset.view;
 const COIN='<svg class="coin" viewBox="0 0 24 24" width="24" height="24"><circle cx="12" cy="12" r="10" fill="#FFC93C" stroke="#A8680A" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#E09A10" stroke-width="2"/></svg>';
 const heartSvg=(on,sz)=>'<svg viewBox="0 0 24 24" width="'+sz+'" height="'+sz+'"><path d="M12 21C5 15.5 2 12 2 8.5A5 5 0 0112 6a5 5 0 0110 2.5C22 12 19 15.5 12 21z" fill="'+(on?'#FF4D6D':'#CFC8EA')+'" stroke="#3F2A99" stroke-width="2" stroke-linejoin="round"/>'+(on?'<path d="M6.5 8.6c.4-1.5 1.7-2.4 3.2-2.2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>':'')+'</svg>';
 const fmtT=ms=>{const s=Math.ceil(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
 const today=()=>new Date().toLocaleDateString('en-CA');
-// Weekly reward: one reward per day, Monday to Sunday. The week starts over every Monday.
 const WEEK=[{c:20},{c:30},{c:40},{c:50},{c:60},{c:80},{c:150,h:true}],DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const CHECK='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#4CC46A" stroke="#2E8B47" stroke-width="2"/><path d="M7 12.5l3.3 3.3L17 9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function weekState(){
@@ -940,11 +895,7 @@ function weekGrid(){
     return '<div class="wd '+st+(i===6?' sun':'')+'"><b>'+DAYS[i]+'</b><span class="wi">'+(w.got[i]?CHECK:COIN)+'</span><span class="wa">+'+r.c+(r.h?' '+heartSvg(true,15):'')+'</span></div>';
   }).join('')+'</div>';
 }
-// Rewarded ads. For now this is a test ad with a short countdown; a real ad network replaces showAd() later.
 function adsLeft(){const t=today();if(!save.adc||save.adc.d!==t)save.adc={d:t,n:0};return AD_CAP-save.adc.n;}
-/* ADS ARE NOT SHOWN RIGHT NOW (all Watch ad buttons were removed). This showAd() and the 'ad' popup are an unused test placeholder.
-   When you add a real rewarded ad network (AdMob etc.), show its ad here and call cb() ONLY after the player finished watching it,
-   then add the Watch ad buttons back (they used the actions adx2, adscissors, adheart, adcoins, adweek in act()). */
 function showAd(reward,cb){
   adCb=cb;adBack=modalMode;adBackD=modalData;let n=reduce?1:4;
   openModal('ad',{reward,n});
@@ -954,7 +905,6 @@ function showAd(reward,cb){
     if(n<=0){clearInterval(adTimer);c.textContent='OK';const b=$('adGo');if(b)b.disabled=false;}else c.textContent=n;
   },1000);
 }
-// "Watch ad: +2 scissors": keep playing the same level and get the lost heart back
 function continueLevel(){
   S.adUsed=true;S.scissors+=2;S.over=false;S.locked=false;S.tool='move';
   save.hearts=Math.min(3,save.hearts+1);if(save.hearts>=3)save.hAt=0;persist();updateHearts();
@@ -986,7 +936,6 @@ function tickHearts(){
 let toastT=0;
 function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),1900);}
 
-/* ───────── MODALS ───────── */
 const I={
   play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8Z"/></svg>',
   home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-6h4v6"/></svg>',
@@ -1112,7 +1061,6 @@ $('modal').addEventListener('click',e=>{
   if(b&&!b.disabled)act(b.dataset.act,b);
 });
 
-/* ───────── SCREENS ───────── */
 let splashed=false;
 function show(v){
   if(v==='home')v='map';
@@ -1154,7 +1102,6 @@ root.addEventListener('click',e=>{
   }
 });
 
-/* ───────── LEVEL MAP ───────── */
 let mapCurY=0;
 const SMALLSTAR=on=>'<svg viewBox="0 0 24 24" style="fill:'+(on?'#FFD93D':'#B7AEDD')+'"><use href="#star"/></svg>';
 function renderMap(){
@@ -1175,16 +1122,13 @@ function renderMap(){
   const cp=pt(save.max),mx=Math.max(34,Math.min(full-34,cp.x+(cp.x>full/2?86:-86)));
   nodes+='<div class="mapmas" style="left:'+mx.toFixed(1)+'px;top:'+(cp.y-4).toFixed(1)+'px"><svg viewBox="0 0 120 124"><use href="#mas"/></svg></div>';
   const r=rng(11);
-  // big soft banks across the whole sky
   for(let y=300,i=0;y<H-160;y+=250,i++){
     decor+='<div class="bank" style="top:'+y+'px;left:'+(i%2?'-30':'-6')+'%;width:'+(i%2?150:130)+'%;opacity:'+(i%2?.9:.75)+';animation-delay:-'+(i*3)+'s"></div>';
   }
-  // islands with trees on both sides
   for(let y=250,i=0;y<H-200;y+=300,i++){
     const left=i%2===0,w=104+Math.floor(r()*40);
     decor+='<svg class="isl'+(i%3===1?' b':'')+'" style="'+(left?'left:-'+(14+Math.floor(r()*26))+'px':'right:-'+(14+Math.floor(r()*26))+'px')+';top:'+y+'px;width:'+w+'px" viewBox="0 0 140 112"><use href="#isl'+(i%3===2?'2':'')+'"/></svg>';
   }
-  // fluffy single clouds
   for(let y=210,i=0;y<H-140;y+=118,i++){
     const left=i%2===0;
     decor+='<div class="cld" style="'+(left?'left:-'+(10+Math.floor(r()*30))+'px':'right:-'+(10+Math.floor(r()*30))+'px')+';top:'+y+'px;width:'+(120+Math.floor(r()*70))+'px;animation-delay:-'+Math.floor(r()*12)+'s"></div>';
@@ -1207,7 +1151,6 @@ $('mapInner').addEventListener('click',e=>{
 });
 $('upBtn').addEventListener('click',()=>{const w=$('mapScroll');w.scrollTo({top:Math.max(0,mapCurY-w.clientHeight*.62),behavior:reduce?'auto':'smooth'});});
 
-/* ───────── LEVEL LOAD ───────── */
 const SKY=[['#8FA6FF','#A99BFF','#E6D8FF'],['#86B2FF','#A6A4FF','#E9E0FF'],['#97A2FF','#B99DFF','#F0DFFF'],['#88B8FF','#9EA9FF','#E4E6FF'],['#9AA0FF','#B4A0FF','#EEE2FF']];
 function loadLevel(lvl){
   const L=getLevel(lvl);
@@ -1224,7 +1167,6 @@ function loadLevel(lvl){
   syncUI();tickHearts();defaultTip();
 }
 
-/* ───────── LAYOUT ───────── */
 function resize(){
   const r=cv.parentElement.getBoundingClientRect();
   cw=Math.max(200,r.width);ch=Math.max(200,r.height);dpr=Math.min(2.5,window.devicePixelRatio||1);
@@ -1265,7 +1207,6 @@ function layout(){
   }
 }
 
-/* ───────── BOARD LOGIC ───────── */
 function occupied(except){
   const m=new Map();
   for(const p of S.pieces){
@@ -1282,7 +1223,6 @@ function canPlace(p,pr,pc){
   }
   return true;
 }
-// A cut is one straight line through the whole block, snapped to the grid.
 function planCut(p,x0,y0,x1,y1){
   const tc=p.vs,dx=Math.abs(x1-x0),dy=Math.abs(y1-y0);
   if(Math.max(dx,dy)<tc*.6)return{err:'Drag a line across the block to cut it'};
@@ -1334,7 +1274,6 @@ function finishCut(){
   afterAction();defaultTip();
 }
 
-/* ───────── EFFECTS ───────── */
 function burst(x,y,n,color,speed){
   if(reduce)return;
   for(let i=0;i<n;i++){
@@ -1348,8 +1287,6 @@ function confetti(){
     life:2.2+Math.random(),c:PAL[i%PAL.length],r:3+Math.random()*4,sq:true});
 }
 
-/* ───────── DRAWING ───────── */
-// little arms with white gloves, drawn behind the block
 function drawArms(p,x,y,s,pose){
   const now=performance.now()/1000,row=p.face[0];
   let cl=1e9,cr=-1;
@@ -1395,7 +1332,6 @@ function drawPiece(p,x,y,s,o){
     }
   }
   if(!o.ghost){
-    // glossy shine on the top edge of each block
     ctx.fillStyle='rgba(255,255,255,.3)';
     for(const[r,c]of p.cells){
       if(has(r-1,c))continue;
@@ -1474,14 +1410,12 @@ function drawBin(now,w,state){
   ctx.beginPath();ctx.moveTo(bx,top);ctx.lineTo(bx+bw,top);ctx.lineTo(bx+bw*.88,b.y+s);ctx.lineTo(bx+bw*.12,b.y+s);ctx.closePath();ctx.fill();
   ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=2.5;ctx.lineCap='round';
   for(const f of[.3,.5,.7]){ctx.beginPath();ctx.moveTo(bx+bw*f,top+s*.34);ctx.lineTo(bx+bw*(.5+(f-.5)*.88),b.y+s-s*.08);ctx.stroke();}
-  // face: sleepy while locked, hungry once the puzzle is done
   ctx.fillStyle='#2B2D42';ctx.strokeStyle='#2B2D42';ctx.lineWidth=2;
   const fy=top+s*.2,fx=b.x+s/2;
   if(lock){for(const sx of[-1,1]){ctx.beginPath();ctx.arc(fx+sx*s*.13,fy-s*.02,s*.045,.1*Math.PI,.9*Math.PI);ctx.stroke();}}
   else{for(const sx of[-1,1]){ctx.beginPath();ctx.arc(fx+sx*s*.13,fy,s*.035,0,7);ctx.fill();}}
   if(!lock&&(binOpen>.4||call)){ctx.beginPath();ctx.ellipse(fx,fy+s*.1,s*.07,s*.06,0,0,7);ctx.fill();}
   else{ctx.beginPath();ctx.arc(fx,fy+s*.05,s*.06,.15*Math.PI,.85*Math.PI);ctx.stroke();}
-  // lid, hinged on the left
   ctx.save();ctx.translate(bx-s*.04,top);ctx.rotate(-binOpen*.75);
   ctx.fillStyle=shade(col,.25);ctx.beginPath();ctx.roundRect(0,-s*.12,bw+s*.08,s*.12,s*.05);ctx.fill();
   ctx.fillStyle=shade(col,-.15);ctx.beginPath();ctx.roundRect((bw+s*.08)/2-s*.1,-s*.19,s*.2,s*.07,s*.03);ctx.fill();
@@ -1538,7 +1472,6 @@ function frame(now){
   const dt=Math.min(.05,(now-(frame.t||now))/1000);frame.t=now;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   const w=worldOf(S.lvl),bin=S.bin,bcx=bin.x+bin.w/2,bcy=bin.y+bin.h*.55;
-  // motion
   for(const p of S.pieces){
     let tx,ty,ts;
     if(p.trashing&&now>=p.trashAt){ts=Math.max(4,S.cs*.2);tx=bcx-p.w*ts/2;ty=bcy-p.h*ts/2;}
@@ -1576,7 +1509,6 @@ function frame(now){
   }
   drawBin(now,w,call?'call':(full?'ok':'lock'));
   if(drag)drawPiece(drag.p,drag.p.vx,drag.p.vy,drag.p.vs,{mood:'grab',pose:'grab'});
-  // cut preview
   if(cutDrag&&!cutAnim){
     const p=cutDrag.p,plan=planCut(p,cutDrag.x0,cutDrag.y0,cutDrag.x1,cutDrag.y1);
     ctx.save();ctx.strokeStyle='#2B2D42';ctx.lineWidth=3.5;ctx.setLineDash([9,7]);ctx.lineCap='round';
@@ -1585,7 +1517,6 @@ function frame(now){
     else{ctx.globalAlpha=.4;ctx.moveTo(cutDrag.x0,cutDrag.y0);ctx.lineTo(cutDrag.x1,cutDrag.y1);}
     ctx.stroke();ctx.restore();
   }
-  // scissors snipping through the block
   if(cutAnim){
     const a=cutAnim,u=clamp((now-a.t0)/a.dur,0,1),e=lineEnds(a.p,a.plan),k=u*u*(3-2*u);
     const x=e.ax+(e.bx-e.ax)*k,y=e.ay+(e.by-e.ay)*k;
@@ -1603,7 +1534,6 @@ function frame(now){
   ctx.globalAlpha=1;
 }
 
-/* ───────── INPUT ───────── */
 function pos(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
 const blocked=()=>S.won||S.locked||!!cutAnim;
 function hit(x,y,trayOnly){
@@ -1672,9 +1602,7 @@ function endPointer(e,cancel){
 cv.addEventListener('pointerup',e=>endPointer(e,false));
 cv.addEventListener('pointercancel',e=>endPointer(e,true));
 
-/* ───────── WIN / FAIL ───────── */
 function afterAction(){syncUI();checkWin();checkFail();defaultTip();}
-// The level is won when the board is full AND every extra piece is in the bin.
 function checkWin(){
   if(S.won||filled()<S.n*S.n||alive().some(p=>!p.placed))return;
   S.won=true;
@@ -1685,7 +1613,6 @@ function checkWin(){
   sfx.win();confetti();tip('');
   setTimeout(()=>{if(S.won&&curView()==='game')openModal('win',{stars,coins,used});},reduce?0:900);
 }
-// With no scissors left, check that the pieces still in play can fill the board. If not, the level is lost.
 function checkFail(){
   if(S.won||S.locked||cutAnim||S.scissors>0)return;
   if(tilesUncut(alive().map(p=>p.cells),S.n))return;
@@ -1693,7 +1620,6 @@ function checkFail(){
   setTimeout(()=>{if(S.over&&curView()==='game')openModal('gameover');},reduce?0:600);
 }
 
-/* ───────── UI WIRING ───────── */
 function syncUI(){
   $('tmove').setAttribute('aria-pressed',S.tool==='move');
   $('tcut').setAttribute('aria-pressed',S.tool==='cut');
@@ -1726,7 +1652,6 @@ addEventListener('resize',resize);
 new ResizeObserver(resize).observe($('stage'));
 setInterval(tickHearts,1000);
 
-/* ───────── START ───────── */
 resize();
 updateHearts();updateCoins();updateHome();
 requestAnimationFrame(frame);
@@ -1734,7 +1659,6 @@ requestAnimationFrame(frame);
 </script>
 
 <script>
-/* Offline support. Only runs on a real website (https), not when opened as a file. */
 if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
 </script>
 </body>
