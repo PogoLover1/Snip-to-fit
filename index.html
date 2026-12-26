@@ -16,8 +16,8 @@
 <meta property="og:description" content="Cut the blocks, fit the pieces, bin the extras. A cute cloud-sky puzzle game.">
 <meta property="og:url" content="https://pogolover1.github.io/Snip-to-fit/">
 <meta property="og:image" content="https://pogolover1.github.io/Snip-to-fit/logo-banner.jpg">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="640">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="800">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Snip to Fit - Cut and Fit Puzzle">
 <meta name="twitter:description" content="Cut the blocks, fit the pieces, bin the extras. A cute cloud-sky puzzle game.">
@@ -748,7 +748,7 @@ function makeLevel(lvl,attempt){
 const isBoss=l=>l%10===0;
 
 const KEY='snipfit.v3'  ,REGEN=5*60*1000;
-const defaultSave=()=>({cur:1,max:1,stars:{},seen:{},sound:true,music:true,vib:true,hearts:3,hAt:0,coins:50,hints:3,week:null,adc:null});
+const defaultSave=()=>({cur:1,max:1,stars:{},seen:{},sound:true,music:true,vib:true,hearts:3,hAt:0,coins:50,hints:3,instAt:0,week:null,adc:null});
 let save=defaultSave();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')save=Object.assign(save,s);}catch(e){}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
@@ -981,6 +981,8 @@ function build(mode,d){
   switch(mode){
     case 'hintbuy':
       return rib('Need a Hint?')+'<p class="note" style="font-size:17px;margin-top:14px">You have no hints left. Buy 1 hint for '+HINT_COST+' coins.</p><div style="display:flex;justify-content:center"><span class="pill"><span>'+COIN+'</span><span class="coinsval">'+save.coins+'</span></span></div><p class="note">Bought in this level: '+S.hintBuys+' of '+HINT_MAXBUY+'</p><div class="stack">'+btn('buyhint','y','Buy hint '+COIN+HINT_COST,'',save.coins<HINT_COST?' disabled':'')+btn('resume','w','Not now')+'</div>'+(save.coins<HINT_COST?'<p class="note">Win levels to earn more coins.</p>':'');
+    case 'install':
+      return rib('Install App')+'<p class="note" style="font-size:17px;margin-top:14px">'+(dip?'Add Snip to Fit to your home screen and play it full screen, like a real app.':'On iPhone: tap the Share button, then choose Add to Home Screen.')+'</p><div class="stack">'+(dip?btn('doinstall','y','Install','')+btn('resume','w','Later'):btn('resume','y','Got it'))+'</div>';
     case 'pause':
       return cloudSvg('sleep')+rib('Paused',1)+'<div class="stack">'+btn('resume','y','Resume',I.play)+btn('restart','w','Restart',I.redo)+btn('settings','w','Settings',I.gear)+btn('home','w','Home',I.home)+'</div>'+(started()?'<p class="note">Restart or Home now costs 1 heart.</p>':'');
     case 'restartAsk':
@@ -1002,6 +1004,7 @@ function build(mode,d){
     case 'shop':
       return xb+rib('Shop')+'<div style="margin-top:4px;display:flex;justify-content:center"><span class="pill"><span>'+COIN+'</span><span class="coinsval">'+save.coins+'</span></span></div>'
         +'<div class="item">'+heartSvg(true,40)+'<div class="t">Refill hearts<small>Back to 3 hearts</small></div>'+btn('refill','y',COIN+HEART_COST,'',canRefill()?'':' disabled')+'</div>'
+        +(canInstall()?'<div class="item"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#4A2FB0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 20h14"/></svg><div class="t">Install app<small>Play full screen</small></div>'+btn('askinstall','p','Install')+'</div>':'')
         +'<div class="item">'+BULB(40)+'<div class="t">Buy a hint<small>You have '+save.hints+'</small></div>'+btn('shophint','y',COIN+HINT_COST,'',save.coins<HINT_COST?' disabled':'')+'</div>'
         +'<div class="item">'+I.gift.replace('<svg','<svg width="40" height="40"')+'<div class="t">Weekly reward<small>'+(weekClaimed()?'Come back tomorrow':'Today: +'+WEEK[weekState().idx].c+' coins'+(WEEK[weekState().idx].k?' and 1 hint':''))+'</small></div>'+btn('claim','p','Claim','',weekClaimed()?' disabled':'')+'</div>'
         +'<p class="note">Win levels to earn coins.</p>';
@@ -1042,6 +1045,11 @@ function act(a,b){
     case 'shophint':
       if(save.coins>=HINT_COST){save.coins-=HINT_COST;save.hints++;persist();updateCoins();syncUI();toast('+1 hint');openModal('shop');}
       break;
+    case 'doinstall':
+      closeModal();
+      if(dip){const p=dip;dip=null;p.prompt();}
+      break;
+    case 'askinstall':openModal('install');break;
     case 'resume':closeModal();S.locked=false;defaultTip();break;
     case 'restart':closeModal();if(started())loseHeart();startLevel(S.lvl);break;
     case 'home':closeModal();if(started())loseHeart();show('map');break;
@@ -1083,10 +1091,23 @@ $('modal').addEventListener('click',e=>{
 });
 
 let splashed=false;
+let dip=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;});
+window.addEventListener('appinstalled',()=>{dip=null;});
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const canInstall=()=>!isStandalone()&&(!!dip||isIOS);
+function maybeInstallPrompt(){
+  if(save.max<3||!canInstall()||Date.now()-(save.instAt||0)<3*86400000)return;
+  setTimeout(()=>{
+    if(root.dataset.view!=='map'||!$('modal').hidden||!canInstall())return;
+    save.instAt=Date.now();persist();openModal('install');
+  },900);
+}
 function show(v){
   if(v==='home')v='map';
   root.dataset.view=v;
-  if(v==='map'){renderMap();updateHome();}
+  if(v==='map'){renderMap();updateHome();maybeInstallPrompt();}
   else if(v==='game')requestAnimationFrame(resize);
   updateCoins();updateHearts();
 }
